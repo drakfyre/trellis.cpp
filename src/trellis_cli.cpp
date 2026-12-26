@@ -1685,6 +1685,16 @@ int trellis_run(const trellis::TrellisParams& cfg) {
         }
     }
 
+    // 3D Studio (TRELLIS_CLAY=1): shape-only models get plain grey paint, so they pass through the
+    // same remesh, --faces limit and UV unwrap as painted ones instead of the raw multi-million-face dump.
+    if (pbr6.empty() && std::getenv("TRELLIS_CLAY")) {
+        pbr_coords = &so.coords; pbr_res = so.res;
+        pbr6.reserve(so.coords.size() * 6);
+        for (size_t i = 0; i < so.coords.size(); ++i)
+            for (float v : {0.72f, 0.72f, 0.72f, 0.0f, 0.75f, 1.0f}) pbr6.push_back(v);   // rgb, metal, rough, alpha
+        colors.clear();
+    }
+
     return export_textured_mesh(mesh, so.res, *pbr_coords, pbr6, pbr_res,
                                 dual_pbr6.empty() ? nullptr : &so.coords,
                                 dual_pbr6.empty() ? nullptr : &dual_pbr6,
